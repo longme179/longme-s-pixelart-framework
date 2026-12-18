@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="vi" data-sdv-scale="3">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stardew UI — Pixel-Art Design System Showcase</title>
+  </head>
+  <body class="sdv-root">
+    <main class="showcase">
+      <!-- Top HUD Bar & Live Integer Scale Switcher -->
+      <header class="showcase-topbar">
+        <div class="showcase-controls" role="group" aria-label="Điều khiển tỷ lệ pixel và âm thanh">
+          <span class="sdv-9slice sdv-frame-parchment sdv-hud-chip">
+            <span class="sdv-icon sdv-icon--star" aria-hidden="true"></span>
+            Tỷ lệ nguyên:
+          </span>
+          <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-set-scale="2" aria-pressed="false">2x</button>
+          <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-set-scale="3" aria-pressed="true">3x</button>
+          <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-set-scale="4" aria-pressed="false">4x</button>
+          <button type="button" id="sound-toggle" class="sdv-9slice sdv-frame-btn sdv-btn" aria-pressed="false">
+            Âm thanh: TẮT
+          </button>
+        </div>
+
+        <div class="showcase-controls">
+          <div class="sdv-9slice sdv-frame-parchment sdv-hud-chip" aria-label="Ngày hiện tại">
+            Mùa Xuân • Ngày 15
+          </div>
+          <div class="sdv-9slice sdv-frame-parchment sdv-hud-chip" aria-label="Vàng hiện có">
+            <span class="sdv-icon sdv-icon--coin" aria-hidden="true"></span>
+            <span id="hud-gold">1.450g</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Wooden Banner Header -->
+      <section class="sdv-9slice sdv-frame-wood sdv-panel showcase-banner" aria-label="Tiêu đề thư viện">
+        <h1 class="sdv-banner-title">Nông Trại Thung Lũng Hoàng Hôn — Stardew UI</h1>
+        <p class="sdv-body-text sdv-muted">
+          Hệ thống UI 9-Slice Pixel-Art gốc (Vanilla CSS/JS) • Hỗ trợ đầy đủ 134/134 dấu Tiếng Việt
+        </p>
+      </section>
+
+      <!-- Main Cozy Dashboard + Docked Vertical Energy HUD -->
+      <div class="showcase-grid">
+        <section class="sdv-tabs" data-sdv-tabs aria-label="Bảng điều khiển nông trại">
+          <!-- WoodTabs Strip -->
+          <div class="sdv-tabs__list" role="tablist">
+            <button
+              id="tab-inv"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-inv"
+              class="sdv-9slice sdv-frame-tab sdv-tab"
+            >
+              <span class="sdv-icon sdv-icon--star" aria-hidden="true"></span>
+              Túi Đồ &amp; Nút
+            </button>
+            <button
+              id="tab-form"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-form"
+              tabindex="-1"
+              class="sdv-9slice sdv-frame-tab sdv-tab"
+            >
+              <span class="sdv-icon sdv-icon--coin" aria-hidden="true"></span>
+              Hồ Sơ &amp; Biểu Mẫu
+            </button>
+            <button
+              id="tab-9slice"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-9slice"
+              tabindex="-1"
+              class="sdv-9slice sdv-frame-tab sdv-tab"
+            >
+              <span class="sdv-icon sdv-icon--energy" aria-hidden="true"></span>
+              Kiểm Thử 9-Slice
+            </button>
+          </div>
+
+          <!-- Primary Wooden Panel with External Close X Button -->
+          <div class="sdv-panel-shell">
+            <button
+              id="demo-close-btn"
+              type="button"
+              class="sdv-close-btn"
+              aria-label="Đóng bảng (Minh họa nút gắn ngoài khung)"
+              title="Nút đóng X gắn ngoài khung gỗ"
+            >
+              <span class="sdv-icon sdv-icon--close" aria-hidden="true"></span>
+            </button>
+
+            <div class="sdv-9slice sdv-frame-wood sdv-panel">
+              <!-- TAB 1: InventoryGrid, Buttons & Progress Bars -->
+              <div id="panel-inv" role="tabpanel" aria-labelledby="tab-inv" class="sdv-tabpanel">
+                <h2 class="sdv-title">Túi Đồ Nông Trại (12 Ô Lõm 9-Slice)</h2>
+                <p class="sdv-body-text sdv-muted">
+                  Di chuột lên từng ô để xem Pixel Tooltip với rãnh phân cách 2 lớp; bấm để chọn ô.
+                </p>
+
+                <div id="inventory-grid" class="sdv-inventory" style="margin-top: var(--sdv-space-2);"></div>
+                <div id="slot-status" class="status-log" role="status" aria-live="polite">
+                  Đang chọn: Dâu Tây Mùa Xuân (x24)
+                </div>
+
+                <div class="sdv-wood-divider" aria-hidden="true"></div>
+
+                <div class="showcase-two-col">
+                  <!-- Buttons Showcase -->
+                  <div>
+                    <h3 class="sdv-subtitle" style="margin-bottom: var(--sdv-space-2);">
+                      PixelButton — Trạng thái mặc định / Hover / Nhấn lún / Vô hiệu
+                    </h3>
+                    <div class="showcase-row">
+                      <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" id="btn-work">
+                        Cuốc đất (-18%)
+                      </button>
+                      <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn" id="btn-eat">
+                        Ăn Dâu Tây (+25%)
+                      </button>
+                      <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-sdv-modal-open="letter-modal">
+                        Mở Thư Giấy Da
+                      </button>
+                      <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" disabled>
+                        Chưa mở khóa
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Horizontal Progress / Energy Bars -->
+                  <div style="display: flex; flex-direction: column; gap: var(--sdv-space-2);">
+                    <div class="sdv-progress">
+                      <div class="sdv-progress__header">
+                        <span>Thể lực hôm nay</span>
+                        <span id="energy-horiz-val">82 / 100</span>
+                      </div>
+                      <div class="sdv-9slice sdv-frame-bar sdv-progress__track">
+                        <div id="energy-horiz-fill" class="sdv-bar-fill sdv-bar-fill--green sdv-progress__fill" style="width: 82%;"></div>
+                      </div>
+                    </div>
+
+                    <div class="sdv-progress">
+                      <div class="sdv-progress__header">
+                        <span>Kinh nghiệm Trồng trọt (Cấp 4)</span>
+                        <span>68%</span>
+                      </div>
+                      <div class="sdv-9slice sdv-frame-bar sdv-progress__track">
+                        <div class="sdv-bar-fill sdv-bar-fill--gold sdv-progress__fill" style="width: 68%;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: Forms (PixelInput, PixelSelect, Checkbox & ParchmentCard) -->
+              <div id="panel-form" role="tabpanel" aria-labelledby="tab-form" class="sdv-tabpanel" hidden>
+                <h2 class="sdv-title">Thiết Lập Nông Trại &amp; Tùy Chọn</h2>
+                <hr class="sdv-divider" />
+
+                <div class="showcase-two-col">
+                  <form style="display: flex; flex-direction: column; gap: var(--sdv-space-2);" onsubmit="return false;">
+                    <div class="sdv-field">
+                      <label class="sdv-label" for="farm-name">Tên Nông Trại (Kiểm tra dấu Tiếng Việt)</label>
+                      <input
+                        id="farm-name"
+                        type="text"
+                        class="sdv-9slice sdv-frame-input sdv-input"
+                        value="Thung Lũng Hoàng Hôn"
+                        placeholder="Nhập tên nông trại..."
+                      />
+                    </div>
+
+                    <div class="sdv-field">
+                      <label class="sdv-label" for="farm-season">Mùa Gieo Trồng</label>
+                      <div class="sdv-select-wrap">
+                        <select id="farm-season" class="sdv-9slice sdv-frame-input sdv-select">
+                          <option value="Mùa Xuân">Mùa Xuân — Dâu Tây &amp; Cải Xoăn</option>
+                          <option value="Mùa Hạ">Mùa Hạ — Việt Quất &amp; Khế Sao</option>
+                          <option value="Mùa Thu">Mùa Thu — Bí Ngô &amp; Nam Việt Quất</option>
+                          <option value="Mùa Đông">Mùa Đông — Hạt Giống Rừng Tuyết</option>
+                        </select>
+                        <span class="sdv-icon sdv-icon--arrow-down sdv-select-wrap__arrow" aria-hidden="true"></span>
+                      </div>
+                    </div>
+
+                    <label class="sdv-checkbox">
+                      <input type="checkbox" checked />
+                      <span class="sdv-9slice sdv-frame-slot sdv-checkbox__box" aria-hidden="true">
+                        <span class="sdv-icon sdv-icon--check sdv-checkbox__mark"></span>
+                      </span>
+                      <span class="sdv-body-text">Hiện thông báo tưới cây mỗi sáng</span>
+                    </label>
+
+                    <label class="sdv-checkbox">
+                      <input type="checkbox" />
+                      <span class="sdv-9slice sdv-frame-slot sdv-checkbox__box" aria-hidden="true">
+                        <span class="sdv-icon sdv-icon--check sdv-checkbox__mark"></span>
+                      </span>
+                      <span class="sdv-body-text">Bỏ qua đoạn giới thiệu đầu vụ</span>
+                    </label>
+                  </form>
+
+                  <!-- Inline ParchmentCard Preview -->
+                  <article class="sdv-9slice sdv-frame-parchment sdv-card">
+                    <h3 class="sdv-title" style="font-size: var(--sdv-text-lg);">Thẻ Ghi Chú Giấy Da</h3>
+                    <hr class="sdv-divider" />
+                    <p id="form-summary" class="sdv-body-text">
+                      Nông trại "Thung Lũng Hoàng Hôn" — Đang gieo trồng vụ Mùa Xuân.
+                    </p>
+                    <p class="sdv-body-text sdv-muted" style="margin-top: var(--sdv-space-2);">
+                      Kiểm tra bộ dấu phức hợp: Ắ Ằ Ẳ Ẵ Ặ • Ế Ề Ể Ễ Ệ • Ớ Ờ Ở Ỡ Ợ • Ứ Ừ Ử Ữ Ự • Đ đ.
+                    </p>
+                    <div class="showcase-row" style="margin-top: var(--sdv-space-3);">
+                      <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-sdv-modal-open="letter-modal">
+                        Xem bản Thư Modal
+                      </button>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <!-- TAB 3: Multi-Size 9-Slice Stress Test -->
+              <div id="panel-9slice" role="tabpanel" aria-labelledby="tab-9slice" class="sdv-tabpanel" hidden>
+                <h2 class="sdv-title">Kiểm Chứng 9-Slice Đa Kích Thước</h2>
+                <p class="sdv-body-text sdv-muted">
+                  Dù hẹp, rộng hay cao, 4 góc bậc thang &amp; đinh tán gỗ giữ nguyên tỷ lệ nguyên, không bao giờ méo hay mờ.
+                </p>
+
+                <div class="size-stress-grid" style="margin-top: var(--sdv-space-3);">
+                  <div class="sdv-9slice sdv-frame-wood sdv-panel">
+                    <h3 class="sdv-subtitle">Khung Hẹp (180px)</h3>
+                    <p class="sdv-body-text">Góc 6×6 pixel giữ nguyên cạnh sắc.</p>
+                  </div>
+                  <div class="sdv-9slice sdv-frame-parchment sdv-card">
+                    <h3 class="sdv-subtitle">Thẻ Giấy Da Rộng (Fluid 1fr)</h3>
+                    <p class="sdv-body-text">
+                      Thử chuyển nút tỷ lệ <strong>2x / 3x / 4x</strong> ở thanh trên cùng hoặc co giãn cửa sổ trình duyệt để xác minh viền <code>border-image</code> và chữ tiếng Việt luôn sắc nét.
+                    </p>
+                    <div class="showcase-row" style="margin-top: var(--sdv-space-2);">
+                      <span class="sdv-icon sdv-icon--arrow-left" aria-hidden="true"></span>
+                      <span class="sdv-icon sdv-icon--arrow-right" aria-hidden="true"></span>
+                      <span class="sdv-icon sdv-icon--arrow-down" aria-hidden="true"></span>
+                      <span class="sdv-icon sdv-icon--star" aria-hidden="true"></span>
+                      <span class="sdv-icon sdv-icon--coin" aria-hidden="true"></span>
+                      <span class="sdv-icon sdv-icon--check" aria-hidden="true"></span>
+                      <span class="sdv-icon sdv-icon--energy" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Docked Vertical Energy Capsule HUD (Right Edge) -->
+        <aside class="showcase-sidebar" aria-label="Thanh năng lượng dọc">
+          <div class="sdv-9slice sdv-frame-parchment sdv-card sdv-energy-capsule">
+            <span class="sdv-icon sdv-icon--energy" aria-hidden="true" title="Năng lượng"></span>
+            <div class="sdv-9slice sdv-frame-bar sdv-energy-capsule__track">
+              <div
+                id="energy-vertical-fill"
+                class="sdv-bar-fill sdv-bar-fill--green sdv-energy-capsule__fill"
+                style="height: 82%;"
+              ></div>
+            </div>
+            <span id="energy-vertical-val" class="sdv-energy-capsule__value">82%</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom-Style Interactive Wooden DialogBox -->
+      <section class="sdv-9slice sdv-frame-wood sdv-panel sdv-dialog" aria-label="Hộp thoại NPC">
+        <div>
+          <p id="dialog-text" class="sdv-dialog__text">
+            Chào mừng đến gian hàng Hạt Giống Mùa Xuân! Bạn muốn mua Dâu Tây (100g) hay nghe mẹo làm vườn?
+          </p>
+          <div class="sdv-dialog__choices">
+            <button type="button" class="sdv-dialog__choice" data-dialog-action="buy">
+              <span class="sdv-icon sdv-icon--arrow-right" aria-hidden="true"></span>
+              Mua 1 gói Hạt Giống Dâu Tây (100g)
+            </button>
+            <button type="button" class="sdv-dialog__choice" data-dialog-action="quest">
+              <span class="sdv-icon sdv-icon--arrow-right" aria-hidden="true"></span>
+              Hỏi mẹo giữ pixel UI không bị nhòe
+            </button>
+            <button type="button" class="sdv-dialog__choice" data-dialog-action="reset">
+              <span class="sdv-icon sdv-icon--arrow-right" aria-hidden="true"></span>
+              Đặt lại lời thoại
+            </button>
+          </div>
+        </div>
+
+        <div class="sdv-dialog__portrait">
+          <div class="sdv-9slice sdv-frame-slot sdv-dialog__portrait-frame">
+            <span class="sdv-icon sdv-icon--star" style="transform: scale(2);" aria-hidden="true"></span>
+          </div>
+          <span class="sdv-dialog__speaker">Bác Chủ Tiệm</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Pixel Tooltip (shared across InventoryGrid) -->
+    <div id="sdv-tooltip" class="sdv-9slice sdv-frame-parchment sdv-tooltip" role="tooltip" hidden>
+      <p class="sdv-tooltip__name" data-tt-name></p>
+      <div class="sdv-tooltip__category" data-tt-category></div>
+      <hr class="sdv-divider" />
+      <p class="sdv-tooltip__desc" data-tt-desc></p>
+      <div class="sdv-tooltip__meta" data-tt-meta>
+        <span class="sdv-icon sdv-icon--coin" aria-hidden="true"></span>
+        <span data-tt-price></span>
+      </div>
+    </div>
+
+    <!-- LetterModal (ParchmentCard inside backdrop scrim) -->
+    <div
+      id="letter-modal"
+      class="sdv-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="letter-modal-title"
+      hidden
+    >
+      <div class="sdv-modal">
+        <button type="button" class="sdv-close-btn" data-sdv-modal-close aria-label="Đóng thư">
+          <span class="sdv-icon sdv-icon--close" aria-hidden="true"></span>
+        </button>
+        <article class="sdv-9slice sdv-frame-parchment sdv-card" style="padding: var(--sdv-space-4);">
+          <h2 id="letter-modal-title" class="sdv-title">Thư Chào Mừng Từ Thị Trưởng</h2>
+          <hr class="sdv-divider" />
+          <p class="sdv-body-text">
+            Gửi người bạn mới của Thung Lũng Hoàng Hôn,
+          </p>
+          <p class="sdv-body-text" style="margin-top: var(--sdv-space-2);">
+            Chúc mừng bạn đã xây dựng xong bộ khung giao diện Pixel-Art 9-Slice hoàn toàn bằng tài nguyên tự tạo! Mọi góc bo bậc thang, bóng đổ 0px blur và dấu tiếng Việt đều được đo đạc chuẩn xác để hoạt động mượt mà trên mọi kích thước màn hình.
+          </p>
+          <p class="sdv-letter__signature">— Hội Nông Dân Pixel</p>
+          <div class="showcase-row" style="justify-content: flex-end; margin-top: var(--sdv-space-3);">
+            <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-sdv-modal-close>
+              Nhận Thư &amp; Đóng (ESC)
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+# Keep unpacked game assets and raw analysis artifacts out of git
+StardewValley-sample-assets/
+.ref-analysis/
+node_modules/
+dist/
+.DS_Store

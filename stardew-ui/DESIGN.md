@@ -1,0 +1,102 @@
+# Stardew-Inspired Pixel UI Framework — Design System (`DESIGN.md`)
+
+> Concise art-direction and engineering specification for building crisp, cozy, Stardew Valley-inspired web interfaces with original pixel-art assets and full Vietnamese (`134/134` diacritics) typography support.
+
+---
+
+## 1. Core Aesthetic Principles
+
+1. **Integer Pixel Grid Only (Zero Mixels):**
+   - All pixel-art sprites are authored at **1x native resolution** and rendered at an **integer scale** (`--sdv-scale: 3` default; `2` compact; `4` large desktop).
+   - Every visual asset and `border-image` MUST use `image-rendering: pixelated;`.
+   - Spacing, border widths, and interactive offsets MUST derive from `--sdv-px` (`calc(1px * var(--sdv-scale))`) so strokes never land on subpixels or mix mismatched pixel densities.
+
+2. **Original Assets Only (Copyright Boundary):**
+   - Never copy, import, or ship raw unpacked game sprites into `stardew-ui/`.
+   - All textures in `assets/ui/` are generated deterministically by Python (`Pillow`) scripts using our semantic token ramp, matching the bevel logic and proportions without reusing copyrighted bitmaps.
+
+3. **Zero Smooth `border-radius`:**
+   - `--sdv-radius` is strictly `0px`.
+   - Warmth comes from **stepped 1px–2px pixel corners** baked directly into 9-slice sprite corners (`..##` / `.###` on large wooden panels & tabs; `.###` on compact buttons & inputs), never CSS rounded curves.
+
+---
+
+## 2. Light Direction & Bevel Grammar
+
+Measured directly from reference UI geometry—do not invert arbitrarily:
+
+- **Primary Light Source:** **Top / Top-Right** on wooden frames and inputs; **Top** on compact raised buttons.
+- **Cast Shadow Direction:** Hard pixel shadow with **0px blur**, falling **Bottom-Left** (`calc(-2 * var(--sdv-px)) calc(2 * var(--sdv-px)) 0 rgba(57, 54, 65, 0.26)`).
+- **Raised Surfaces (Wood Frame, Buttons, Badges):**
+  - Outer perimeter: `1px` dark outline (`#44121C` on heavy panels/buttons; `#5B2B2A` on tabs/inputs/HUD).
+  - Top & Right edges: bright wood/amber bevel (`#DC7B05` / `#FA9305` / `#F7BA00`).
+  - Bottom & Left edges: shaded wood (`#853605` / `#B14E05`).
+- **Sunken Wells (Dialog Interior, Inventory Slots, Text Inputs):**
+  - Recessed surfaces **invert** the inner bevel:
+    - Top & Right inner edges receive an inner shadow (`#ECA65F` on panels; `#965C3A` on inputs; `#C47A48` on deep slots).
+    - Bottom & Left inner edges catch a subtle reflected highlight (`#FFE5BA` / `#FFF0BA`).
+- **Engraved Inner Dividers (Tooltips & Sections):**
+  - `2px` dark warm-brown groove (`--sdv-divider-groove: #B67038`) immediately above a `1px` bright highlight (`--sdv-divider-highlight: #FFE5BA`).
+
+---
+
+## 3. Color Palette & WCAG 2.1 Readability Rules
+
+| Role | Token | Hex | Verified Contrast |
+| :--- | :--- | :--- | :--- |
+| Deepest Outline / Strong Ink | `--sdv-wood-outline-deep` / `--sdv-text-strong` | `#44121C` | **10.97:1 (AAA)** on `#FFD284`, **5.87:1 (AA)** on `#D68F54` |
+| Standard Outline / Primary Ink | `--sdv-wood-outline` / `--sdv-text-primary` | `#5B2B2A` | **8.12:1 (AAA)** on `#FFD284`, **9.32:1 (AAA)** on `#FFE4B3` |
+| Muted Wood Ink (Choices/Meta) | `--sdv-wood-shadow` / `--sdv-text-muted` | `#853605` | **5.86:1 (AA)** on `#FFD284` |
+| Terracotta Form Label | `--sdv-text-label` | `#9B2C16` | **5.35:1 (AA)** on `#FFD284` *(darkened from `#C43A21` for AA)* |
+| Light Ink on Dark Wood | `--sdv-text-on-wood` | `#FFF0BA` | **7.29:1 (AAA)** on `#853605`, **13.66:1 (AAA)** on `#44121C` |
+| Danger Button Text | `#FFFFFF` on `--sdv-danger` | `#D43200` | **4.93:1 (AA)** |
+| Amber Button Ink | `--sdv-text-strong` on `--sdv-wood-bright` | `#FA9305` | **6.85:1 (AA)** |
+
+**Hard Accessibility Rule:** Never place `--sdv-text-primary` (`#5B2B2A`) as normal body text directly over deep sunken slots (`#D68F54`, only `4.34:1`). Always switch to `--sdv-text-strong` (`#44121C`, `5.87:1 AA`) or outlined `--sdv-text-counter` (`#FFFFFF` + `1px #44121C` stroke) inside inventory slots.
+
+---
+
+## 4. Typography & Vietnamese Diacritic Rules
+
+All 4 bundled local fonts (SIL OFL 1.1 in `assets/fonts/`) are `cmap`-verified at **134/134 Vietnamese accented glyphs**:
+
+| Role | Font Family | Recommended Sizes | Line-Height | Text Shadow |
+| :--- | :--- | :--- | :---: | :--- |
+| Banners & Panel Titles | `Handjet` (weight `700`) | `34px`, `44px` | `1.15` | `--sdv-text-shadow-md` (or `--sdv-text-shadow-wood` on dark wood) |
+| Dialogue, Letters, Inputs | `VT323` | `22px`, `26px` | `1.45` | `--sdv-text-shadow-sm` |
+| Proportional UI Labels / Tabs | `ArkPixel` (12px native) | `12px`, `16px`, `24px` | `1.35` | `--sdv-text-shadow-sm` |
+| Slot Counters & HUD Badges | `Tiny5` | `12px`, `16px` | `1.15` | `--sdv-text-outline-counter` |
+
+- Always keep `line-height >= 1.35` on UI/body copy so stacked Vietnamese diacritics (`Ắ`, `Ế`, `Ớ`, `Ứ`, `Ộ`) never collide with upper borders or adjacent lines.
+- Never apply blurred `text-shadow`—only `0px`-blur hard offsets (`1px 1px 0` or `2px 2px 0`).
+
+---
+
+## 5. Component Layout & Interactive States
+
+- **9-Slice Scaling (`border-image`):**
+  - Resizable panels, parchment cards, buttons, inputs, and slots MUST use `border-image-source` + `border-image-slice: <N> fill` + `border-image-width: calc(<N> * var(--sdv-px))` + `border-image-repeat: stretch` (or `repeat` for patterned wood grain).
+  - Never stretch a full panel PNG via `background-size: 100% 100%`—corners must stay locked to integer pixel dimensions.
+- **Wooden Tabs (`WoodTabs`):**
+  - Sit along the outer top edge inset by `--sdv-tab-offset-x`.
+  - Inactive tabs render behind/above the top rim with a closed bottom edge (`--sdv-z-tab-inactive`).
+  - Active tab shifts downward by `--sdv-tab-active-drop` (`2 * --sdv-px`) at `--sdv-z-tab-active`, with its bottom border open so its parchment surface merges seamlessly into the panel interior.
+- **External Utility Chrome:**
+  - Close `X` button, Organize action, and external vertical scrollbars attach **outside** the main wooden frame with a `--sdv-gutter-external` gap rather than crowding inner content padding.
+- **Interactive Feedback (Hover / Active / Focus / Disabled):**
+  - **Hover:** Crisp brightness/tint shift (swap to lighter parchment/amber state or subtle `filter: brightness(1.06)` on buttons; highlight border on inventory slots). No blurry glow halos.
+  - **Active / Pressed:** Translate downward by `--sdv-press-offset` (`1 * --sdv-px`), invert top/bottom inner bevel (or swap to pressed sprite), and reduce cast shadow offset by `1 * --sdv-px`.
+  - **Keyboard Focus (`:focus-visible`):** Crisp `var(--sdv-px)` dashed or stepped outline in `--sdv-wood-outline-deep` / `--sdv-gold-bright` with `outline-offset: var(--sdv-px)`.
+  - **Disabled:** Desaturated/sepia tint (`filter: grayscale(0.45) sepia(0.35); opacity: 0.65; cursor: not-allowed;`), matching locked crafting recipes.
+
+---
+
+## 6. Strict Do / Don't Checklist
+
+| Do | Don't |
+| :--- | :--- |
+| Scale all pixel sprites by exact integers (`2x`, `3x`, `4x`) with `image-rendering: pixelated`. | Never use fractional scales (`1.5x`, `2.3x`) or `border-radius: 8px`. |
+| Use CSS `border-image` 9-slice for every resizable container and button. | Never use `box-shadow` with `blur-radius > 0` or soft CSS gradients on UI chrome. |
+| Use hard 1px–2px `#E4AE6E` drop-shadow for dark text on parchment. | Never put `#5B2B2A` body text directly on sunken `#D68F54` slots (use `#44121C` or outlined `#FFFFFF`). |
+| Keep motion discrete (`0ms` or `steps(2)`). | Never apply slow spring animations or glassy `backdrop-filter: blur()` to Stardew panels. |
+| Keep `stardew-ui/` 100% original generated assets + SIL OFL fonts. | Never copy raw sprites from `StardewValley-sample-assets/` into `stardew-ui/`. |
