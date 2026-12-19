@@ -1,33 +1,35 @@
 <!doctype html>
-<html lang="vi" data-sdv-scale="3">
+<html lang="vi" data-sdv-scale="3" data-sdv-theme="dusk" class="sdv-responsive-2x">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stardew UI — Pixel-Art Design System Showcase</title>
+    <title>Stardew UI v2.0 — Agent-Ready Pixel-Art Design System Showcase</title>
   </head>
   <body class="sdv-root">
+    <div class="sdv-scenic-bg" aria-hidden="true"></div>
     <main class="showcase">
-      <!-- Top HUD Bar & Live Integer Scale Switcher -->
-      <header class="showcase-topbar">
+      <!-- Top HUD Bar, Integer Scale Switcher, Theme & Cozy Audio Toggle -->
+      <header class="showcase-topbar no-print">
         <div class="showcase-controls" role="group" aria-label="Điều khiển tỷ lệ pixel và âm thanh">
           <span class="sdv-9slice sdv-frame-parchment sdv-hud-chip">
-            <span class="sdv-icon sdv-icon--star" aria-hidden="true"></span>
-            Tỷ lệ nguyên:
+            <span class="sdv-icon sdv-icon--star sdv-icon--star-twinkle" aria-hidden="true"></span>
+            Tỷ lệ:
           </span>
-          <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-set-scale="2" aria-pressed="false">2x</button>
-          <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-set-scale="3" aria-pressed="true">3x</button>
-          <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-set-scale="4" aria-pressed="false">4x</button>
-          <button type="button" id="sound-toggle" class="sdv-9slice sdv-frame-btn sdv-btn" aria-pressed="false">
-            Âm thanh: TẮT
+          <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn sdv-btn--bold" data-set-scale="2" aria-pressed="false">2x</button>
+          <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn sdv-btn--bold" data-set-scale="3" aria-pressed="true">3x</button>
+          <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn sdv-btn--bold" data-set-scale="4" aria-pressed="false">4x</button>
+          <button type="button" id="sound-toggle" class="sdv-9slice sdv-frame-btn sdv-btn sdv-btn--bold" data-sdv-sound="none" aria-pressed="false">
+            <span id="sound-toggle-icon" class="sdv-icon sdv-icon--sound-off" aria-hidden="true"></span>
+            <span id="sound-toggle-label">Âm gỗ: TẮT</span>
           </button>
         </div>
 
-        <div class="showcase-controls">
-          <div class="sdv-9slice sdv-frame-parchment sdv-hud-chip" aria-label="Ngày hiện tại">
-            Mùa Xuân • Ngày 15
-          </div>
+        <div class="showcase-controls" role="group" aria-label="Chuyển sắc thái nền và HUD">
+          <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn sdv-btn--bold" data-set-theme="day" aria-pressed="false">Ngày</button>
+          <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn sdv-btn--bold" data-set-theme="dusk" aria-pressed="true">Chạng vạng</button>
+          <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn sdv-btn--bold" data-set-theme="night" aria-pressed="false">Đêm sao</button>
           <div class="sdv-9slice sdv-frame-parchment sdv-hud-chip" aria-label="Vàng hiện có">
-            <span class="sdv-icon sdv-icon--coin" aria-hidden="true"></span>
+            <span class="sdv-icon sdv-icon--coin sdv-icon--coin-spin" aria-hidden="true"></span>
             <span id="hud-gold">1.450g</span>
           </div>
         </div>
@@ -35,9 +37,9 @@
 
       <!-- Wooden Banner Header -->
       <section class="sdv-9slice sdv-frame-wood sdv-panel showcase-banner" aria-label="Tiêu đề thư viện">
-        <h1 class="sdv-banner-title">Nông Trại Thung Lũng Hoàng Hôn — Stardew UI</h1>
+        <h1 class="sdv-banner-title">Stardew UI v2.0 — Agent-Ready Pixel Framework</h1>
         <p class="sdv-body-text sdv-muted">
-          Hệ thống UI 9-Slice Pixel-Art gốc (Vanilla CSS/JS) • Hỗ trợ đầy đủ 134/134 dấu Tiếng Việt
+          9-Slice Pixel-Art gốc (Vanilla CSS/JS + .d.ts) • 134/134 dấu Tiếng Việt • Stepped Motion &amp; Cozy Wood SFX
         </p>
       </section>
 
@@ -80,6 +82,30 @@
             >
               <span class="sdv-icon sdv-icon--energy" aria-hidden="true"></span>
               Kiểm Thử 9-Slice
+            </button>
+            <button
+              id="tab-v2"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-v2"
+              tabindex="-1"
+              class="sdv-9slice sdv-frame-tab sdv-tab"
+            >
+              <span class="sdv-icon sdv-icon--star sdv-icon--star-twinkle" aria-hidden="true"></span>
+              v2.0 Components &amp; Motion
+            </button>
+            <button
+              id="tab-audio"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-audio"
+              tabindex="-1"
+              class="sdv-9slice sdv-frame-tab sdv-tab"
+            >
+              <span class="sdv-icon sdv-icon--sound-on" aria-hidden="true"></span>
+              Âm Thanh &amp; In PDF
             </button>
           </div>
 
@@ -134,9 +160,9 @@
 
                   <!-- Horizontal Progress / Energy Bars -->
                   <div style="display: flex; flex-direction: column; gap: var(--sdv-space-2);">
-                    <div class="sdv-progress">
+                    <div class="sdv-progress sdv-progress--sheen">
                       <div class="sdv-progress__header">
-                        <span>Thể lực hôm nay</span>
+                        <span>Thể lực hôm nay (có vệt sáng pixel)</span>
                         <span id="energy-horiz-val">82 / 100</span>
                       </div>
                       <div class="sdv-9slice sdv-frame-bar sdv-progress__track">
@@ -144,7 +170,7 @@
                       </div>
                     </div>
 
-                    <div class="sdv-progress">
+                    <div class="sdv-progress sdv-progress--sheen">
                       <div class="sdv-progress__header">
                         <span>Kinh nghiệm Trồng trọt (Cấp 4)</span>
                         <span>68%</span>
@@ -253,6 +279,96 @@
                   </div>
                 </div>
               </div>
+
+              <!-- TAB 4: v2.0 New Primitives, Stepped Motion & Programmatic Modal -->
+              <div id="panel-v2" role="tabpanel" aria-labelledby="tab-v2" class="sdv-tabpanel" hidden>
+                <h2 class="sdv-title">v2.0 Agent-Ready Primitives &amp; Stepped Motion</h2>
+                <p class="sdv-body-text sdv-muted">
+                  Các khối UI đúc kết từ thực chiến giúp AI agents dựng trang rõ ràng, tương phản AAA và có hoạt ảnh pixel sắc nét ngay lần đầu.
+                </p>
+
+                <div class="showcase-two-col" style="margin-top: var(--sdv-space-3);">
+                  <article class="sdv-subcard sdv-outline-breathe">
+                    <div class="showcase-row" style="margin-bottom: var(--sdv-space-1);">
+                      <span class="sdv-tag sdv-tag--green">AAA CONTRAST</span>
+                      <span class="sdv-tag sdv-tag--gold">NEW IN v2.0</span>
+                    </div>
+                    <h3 class="sdv-subtitle">.sdv-subcard — Thẻ Con Nền Sáng</h3>
+                    <p class="sdv-body-text" style="margin-top: 6px;">
+                      Thay thế cho việc nhét văn bản dài vào <code>.sdv-frame-slot</code> màu nâu trầm. Đảm bảo chữ tiếng Việt luôn nổi rõ bên trong panel gỗ hoặc giấy da.
+                    </p>
+                  </article>
+
+                  <article class="sdv-subcard">
+                    <h3 class="sdv-subtitle">Semantic Tags &amp; Interactive Helpers</h3>
+                    <div class="showcase-row" style="margin: var(--sdv-space-2) 0;">
+                      <span class="sdv-tag">Mặc định</span>
+                      <span class="sdv-tag sdv-tag--gold">Vàng</span>
+                      <span class="sdv-tag sdv-tag--green">Thuận lợi</span>
+                      <span class="sdv-tag sdv-tag--blue">Thông tin</span>
+                      <span class="sdv-tag sdv-tag--red">Cảnh báo</span>
+                      <span class="sdv-tag sdv-tag--neutral">Trung tính</span>
+                    </div>
+                    <div class="showcase-row">
+                      <button type="button" id="btn-demo-toast" class="sdv-9slice sdv-frame-btn sdv-btn sdv-btn--bold">
+                        Hiện RPG Toast
+                      </button>
+                      <button type="button" id="btn-demo-prog-modal" class="sdv-9slice sdv-frame-btn-amber sdv-btn sdv-btn--bold">
+                        <span class="sdv-icon sdv-icon--star sdv-icon--star-twinkle" aria-hidden="true"></span>
+                        Mở Modal bằng JS
+                      </button>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="sdv-subcard" style="margin-top: var(--sdv-space-3);">
+                  <h3 class="sdv-subtitle">Pixelsrc Spritesheets (Rê chuột vào nút để xoay / lấp lánh nhanh)</h3>
+                  <div class="showcase-row" style="margin-top: var(--sdv-space-2);">
+                    <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn sdv-btn--bold">
+                      <span class="sdv-icon sdv-icon--coin sdv-icon--coin-spin" aria-hidden="true"></span>
+                      Đồng Xu Xoay (6f)
+                    </button>
+                    <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn sdv-btn--bold">
+                      <span class="sdv-icon sdv-icon--star sdv-icon--star-twinkle" aria-hidden="true"></span>
+                      Ngôi Sao Lấp Lánh (4f)
+                    </button>
+                    <span class="sdv-9slice sdv-frame-parchment sdv-hud-chip sdv-idle-float">
+                      <span class="sdv-icon sdv-icon--sound-wave" aria-hidden="true"></span>
+                      Sóng Âm (4f)
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 5: Cozy Wood SFX vs Retro Blip & A4 Print -->
+              <div id="panel-audio" role="tabpanel" aria-labelledby="tab-audio" class="sdv-tabpanel" hidden>
+                <h2 class="sdv-title">Âm Thanh Gỗ Ấm &amp; Chuẩn In PDF A4</h2>
+                <p class="sdv-body-text sdv-muted">
+                  Bật nút <strong>Âm gỗ</strong> ở thanh trên cùng rồi bấm thử từng hiệu ứng bên dưới — hoặc nhấn <code>Ctrl+P</code> để xem bố cục in A4 sạch từ <code>print.css</code>.
+                </p>
+
+                <div class="showcase-row" style="margin-top: var(--sdv-space-3);">
+                  <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-sfx-test="click">Gõ Gỗ (click)</button>
+                  <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-sfx-test="tab">Lật Giấy (tab)</button>
+                  <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-sfx-test="select">Chọn Ô (select)</button>
+                  <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-sfx-test="open">Mở Thư (open)</button>
+                  <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn sdv-btn--bold" data-sfx-test="reveal">Hòa Âm (reveal)</button>
+                </div>
+
+                <div class="sdv-subcard" style="margin-top: var(--sdv-space-3);">
+                  <p class="sdv-body-text">
+                    <strong>Chế độ âm thanh hiện tại:</strong> <span id="audio-preset-label">Cozy Wood &amp; Paper (khuyên dùng)</span>
+                  </p>
+                  <div class="showcase-row" style="margin-top: var(--sdv-space-2);">
+                    <button type="button" id="btn-switch-audio-preset" class="sdv-9slice sdv-frame-btn sdv-btn">
+                      Đổi sang Retro Chiptune Blip
+                    </button>
+                    <button type="button" id="btn-demo-print" class="sdv-9slice sdv-frame-btn sdv-btn">
+                      Thử Xem Trước In PDF
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -347,6 +463,9 @@
         </article>
       </div>
     </div>
+
+    <!-- Centered RPG Toast Notification -->
+    <div id="sdv-toast" class="sdv-toast" role="status" aria-live="polite" hidden></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -1,17 +1,23 @@
 import './styles/tokens.css';
 import './styles/nine-slice.css';
 import './styles/components.css';
+import './styles/themes.css';
+import './styles/motion.css';
+import './styles/print.css';
 import './styles/showcase.css';
 
 import {
+  createCozyWoodSound,
   createRetroBlipSound,
   initSdvButtons,
   initSdvModals,
   initSdvTabs,
   initSdvTooltip,
+  openSdvModal,
   playSdvSound,
   setSdvScale,
   setSdvSoundHandler,
+  showSdvToast,
   updateSdvBar,
 } from './components/stardew-ui.js';
 
@@ -298,19 +304,102 @@ function initShowcaseInteractions() {
     });
   });
 
-  // 2. Sound hook toggle
+  // 2. Sound hook toggle (defaults to v2.0 Cozy Wood & Paper SFX)
   const soundToggle = document.getElementById('sound-toggle');
+  const soundIcon = document.getElementById('sound-toggle-icon');
+  const soundLabel = document.getElementById('sound-toggle-label');
+  const presetLabel = document.getElementById('audio-preset-label');
+  const presetSwitchBtn = document.getElementById('btn-switch-audio-preset');
+  const toastEl = document.getElementById('sdv-toast');
+
+  const cozySound = createCozyWoodSound();
   const retroSound = createRetroBlipSound();
+  let useCozyPreset = true;
   let soundOn = false;
+
+  const syncAudioHandler = () => {
+    setSdvSoundHandler(soundOn ? (useCozyPreset ? cozySound : retroSound) : null);
+  };
+
   if (soundToggle) {
     soundToggle.addEventListener('click', () => {
       soundOn = !soundOn;
-      setSdvSoundHandler(soundOn ? retroSound : null);
-      soundToggle.textContent = soundOn ? 'Âm thanh: BẬT' : 'Âm thanh: TẮT';
+      syncAudioHandler();
+      soundToggle.classList.toggle('sdv-frame-btn-amber', soundOn);
+      soundToggle.classList.toggle('sdv-frame-btn', !soundOn);
       soundToggle.setAttribute('aria-pressed', String(soundOn));
+      if (soundIcon) {
+        soundIcon.classList.toggle('sdv-icon--sound-wave', soundOn);
+        soundIcon.classList.toggle('sdv-icon--sound-off', !soundOn);
+      }
+      if (soundLabel) {
+        soundLabel.textContent = soundOn
+          ? useCozyPreset
+            ? 'Âm gỗ: BẬT'
+            : 'Chiptune: BẬT'
+          : 'Âm gỗ: TẮT';
+      }
       if (soundOn) playSdvSound('select');
+      showSdvToast(toastEl, soundOn ? 'Đã bật hiệu ứng âm thanh Cozy Wood & Paper!' : 'Đã tắt âm thanh');
     });
   }
+
+  presetSwitchBtn?.addEventListener('click', () => {
+    useCozyPreset = !useCozyPreset;
+    syncAudioHandler();
+    if (presetLabel) {
+      presetLabel.textContent = useCozyPreset
+        ? 'Cozy Wood & Paper (khuyên dùng)'
+        : 'Retro Chiptune Blip (v0.1.0)';
+    }
+    presetSwitchBtn.textContent = useCozyPreset
+      ? 'Đổi sang Retro Chiptune Blip'
+      : 'Đổi sang Cozy Wood & Paper';
+    if (soundLabel && soundOn) {
+      soundLabel.textContent = useCozyPreset ? 'Âm gỗ: BẬT' : 'Chiptune: BẬT';
+    }
+    if (soundOn) playSdvSound('select');
+    showSdvToast(toastEl, `Đã chuyển preset sang ${useCozyPreset ? 'Cozy Wood' : 'Retro Blip'}`);
+  });
+
+  // 2b. Theme backdrop switcher (day / dusk / night from themes.css)
+  const themeBtns = document.querySelectorAll('[data-set-theme]');
+  themeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.setTheme || 'dusk';
+      document.documentElement.setAttribute('data-sdv-theme', next);
+      themeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('sdv-frame-btn-amber', active);
+        b.classList.toggle('sdv-frame-btn', !active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    });
+  });
+
+  // 2c. v2.0 Toast, Programmatic Modal & SFX buttons
+  document.getElementById('btn-demo-toast')?.addEventListener('click', () => {
+    showSdvToast(toastEl, '★ RPG Toast căn giữa sắc nét — tự ẩn sau 2.6 giây!');
+  });
+
+  document.getElementById('btn-demo-prog-modal')?.addEventListener('click', (e) => {
+    openSdvModal(document.getElementById('letter-modal'), e.currentTarget);
+  });
+
+  document.querySelectorAll('[data-sfx-test]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ev = btn.dataset.sfxTest;
+      if (!soundOn) {
+        showSdvToast(toastEl, 'Hãy bấm nút "Âm gỗ: TẮT" ở trên để bật âm thanh trước nhé!');
+        return;
+      }
+      playSdvSound(ev);
+    });
+  });
+
+  document.getElementById('btn-demo-print')?.addEventListener('click', () => {
+    window.print();
+  });
 
   // 3. Energy & XP interactive bars
   let energy = 82;

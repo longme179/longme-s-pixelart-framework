@@ -34,6 +34,7 @@ export function createRetroBlipSound() {
     if (!spec) return;
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') void ctx.resume();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = spec[2];
@@ -43,6 +44,97 @@ export function createRetroBlipSound() {
       osc.connect(gain).connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + spec[1]);
+    } catch {
+      // Ignore blocked autoplay audio context errors
+    }
+  };
+}
+
+/**
+ * Cozy Stardew-inspired wooden tap, parchment page rustle & warm chime SFX preset.
+ * Recommended default over createRetroBlipSound() for comfortable long reading sessions.
+ */
+export function createCozyWoodSound() {
+  let ctx = null;
+  let noiseBuf = null;
+
+  const ensureCtx = () => {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') void ctx.resume();
+    if (!noiseBuf) {
+      const len = Math.floor(ctx.sampleRate * 0.09);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+    return ctx;
+  };
+
+  const playTone = (ac, freqStart, freqEnd, dur, vol, type = 'triangle', delay = 0) => {
+    const t = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, t);
+    if (freqEnd !== freqStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+    }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.01);
+  };
+
+  const playPaper = (ac, dur, vol, centerHz = 1650) => {
+    const t = ac.currentTime;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuf;
+    const filter = ac.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = centerHz;
+    filter.Q.value = 1.4;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filter).connect(g).connect(ac.destination);
+    src.start(t);
+    src.stop(t + dur + 0.01);
+  };
+
+  return (name) => {
+    if (!name || name === 'none') return;
+    try {
+      const ac = ensureCtx();
+      switch (name) {
+        case 'click':
+          playTone(ac, 360, 190, 0.055, 0.11, 'triangle');
+          playPaper(ac, 0.03, 0.025, 2200);
+          break;
+        case 'tab':
+          playPaper(ac, 0.065, 0.045, 1800);
+          playTone(ac, 440, 560, 0.05, 0.065, 'sine', 0.01);
+          break;
+        case 'select':
+          playTone(ac, 523.25, 659.25, 0.075, 0.08, 'triangle');
+          break;
+        case 'open':
+          playPaper(ac, 0.075, 0.05, 1500);
+          playTone(ac, 392, 523.25, 0.09, 0.075, 'sine', 0.015);
+          break;
+        case 'close':
+          playTone(ac, 392, 261.63, 0.07, 0.07, 'triangle');
+          break;
+        case 'reveal':
+          playTone(ac, 523.25, 523.25, 0.14, 0.08, 'triangle', 0);
+          playTone(ac, 659.25, 659.25, 0.16, 0.075, 'triangle', 0.07);
+          playTone(ac, 783.99, 783.99, 0.22, 0.07, 'sine', 0.14);
+          break;
+        default:
+          playTone(ac, 340, 220, 0.045, 0.08, 'triangle');
+      }
     } catch {
       // Ignore blocked autoplay audio context errors
     }
@@ -62,8 +154,16 @@ export function setSdvScale(scale, root = document.documentElement) {
  */
 export function initSdvTabs(root = document) {
   root.querySelectorAll('[data-sdv-tabs]').forEach((group) => {
+    const tabList = group.querySelector('[role="tablist"]');
     const tabs = [...group.querySelectorAll('[role="tab"]')];
     const panels = [...group.querySelectorAll('[role="tabpanel"]')];
+
+    const centerTab = (targetTab) => {
+      if (!tabList || tabList.scrollWidth <= tabList.clientWidth + 2) return;
+      const targetLeft = targetTab.offsetLeft + targetTab.offsetWidth / 2 - tabList.clientWidth / 2;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      tabList.scrollTo({ left: Math.max(0, targetLeft), behavior: reduced ? 'auto' : 'smooth' });
+    };
 
     const activate = (targetTab, shouldFocus = false) => {
       tabs.forEach((tab) => {
@@ -75,6 +175,7 @@ export function initSdvTabs(root = document) {
       panels.forEach((panel) => {
         panel.hidden = panel.id !== targetId;
       });
+      centerTab(targetTab);
       if (shouldFocus) targetTab.focus();
     };
 
@@ -169,45 +270,89 @@ export function initSdvTooltip(tooltipEl, root = document) {
   });
 }
 
+let activeModalRef = null;
+const modalReturnFocus = new WeakMap();
+
+/**
+ * Programmatically open any .sdv-modal-backdrop so Close X, backdrop click & Escape always work.
+ */
+export function openSdvModal(modal, trigger = document.activeElement) {
+  if (!modal) return;
+  if (trigger && typeof trigger.focus === 'function') {
+    modalReturnFocus.set(modal, trigger);
+  }
+  activeModalRef = modal;
+  modal.hidden = false;
+  playSdvSound('open');
+  const focusable = modal.querySelector('button, [href], input, select, [tabindex="0"]');
+  if (focusable) focusable.focus();
+}
+
+/**
+ * Programmatically close a .sdv-modal-backdrop (or the currently active modal if omitted).
+ */
+export function closeSdvModal(modal = activeModalRef) {
+  const target = modal || document.querySelector('.sdv-modal-backdrop:not([hidden])');
+  if (!target) return;
+  target.hidden = true;
+  if (activeModalRef === target) activeModalRef = null;
+  playSdvSound('close');
+  const returnEl = modalReturnFocus.get(target);
+  if (returnEl && document.contains(returnEl)) {
+    returnEl.focus();
+  }
+}
+
 /**
  * Wire accessible LetterModal ([data-sdv-modal-open="id"] / [data-sdv-modal-close]).
+ * Works reliably for both declarative triggers and programmatically opened modals.
  */
 export function initSdvModals(root = document) {
-  let activeModal = null;
-  let lastTrigger = null;
-
-  const openModal = (modal, trigger) => {
-    activeModal = modal;
-    lastTrigger = trigger;
-    modal.hidden = false;
-    playSdvSound('open');
-    const focusable = modal.querySelector('button, [href], input, select, [tabindex="0"]');
-    if (focusable) focusable.focus();
-  };
-
-  const closeModal = () => {
-    if (!activeModal) return;
-    activeModal.hidden = true;
-    activeModal = null;
-    playSdvSound('close');
-    if (lastTrigger) lastTrigger.focus();
-  };
-
   root.addEventListener('click', (e) => {
     const openBtn = e.target.closest('[data-sdv-modal-open]');
     if (openBtn) {
       const modal = document.getElementById(openBtn.dataset.sdvModalOpen);
-      if (modal) openModal(modal, openBtn);
+      if (modal) openSdvModal(modal, openBtn);
       return;
     }
-    if (e.target.closest('[data-sdv-modal-close]') || (activeModal && e.target === activeModal)) {
-      closeModal();
+    const closeBtn = e.target.closest('[data-sdv-modal-close]');
+    if (closeBtn) {
+      const parentModal = closeBtn.closest('.sdv-modal-backdrop') || activeModalRef;
+      closeSdvModal(parentModal);
+      return;
+    }
+    if (e.target.classList?.contains('sdv-modal-backdrop') && !e.target.hidden) {
+      closeSdvModal(e.target);
     }
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && activeModal) closeModal();
+    if (e.key === 'Escape') {
+      const openModal = activeModalRef && !activeModalRef.hidden
+        ? activeModalRef
+        : document.querySelector('.sdv-modal-backdrop:not([hidden])');
+      if (openModal) closeSdvModal(openModal);
+    }
   });
+}
+
+const toastTimers = new WeakMap();
+
+/**
+ * Display a crisp centered RPG toast (.sdv-toast) and auto-hide cleanly.
+ */
+export function showSdvToast(toastEl, message, durationMs = 2600) {
+  if (!toastEl) return;
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+  const prev = toastTimers.get(toastEl);
+  if (prev) window.clearTimeout(prev);
+  toastTimers.set(
+    toastEl,
+    window.setTimeout(() => {
+      toastEl.hidden = true;
+    }, durationMs)
+  );
 }
 
 /**

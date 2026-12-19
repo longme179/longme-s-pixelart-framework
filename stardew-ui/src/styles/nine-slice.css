@@ -197,3 +197,5 @@
 .sdv-icon--coin        { width: calc(12 * var(--sdv-px)); height: calc(12 * var(--sdv-px)); background-image: url('../../assets/ui/icon-coin.png'); }
 .sdv-icon--check       { width: calc(11 * var(--sdv-px)); height: calc(11 * var(--sdv-px)); background-image: url('../../assets/ui/icon-check.png'); }
 .sdv-icon--energy      { width: calc(11 * var(--sdv-px)); height: calc(11 * var(--sdv-px)); background-image: url('../../assets/ui/icon-energy.png'); }
+.sdv-icon--sound-on    { width: calc(12 * var(--sdv-px)); height: calc(12 * var(--sdv-px)); background-image: url('../../assets/ui/icon-sound-on.png'); }
+.sdv-icon--sound-off   { width: calc(12 * var(--sdv-px)); height: calc(12 * var(--sdv-px)); background-image: url('../../assets/ui/icon-sound-off.png'); }

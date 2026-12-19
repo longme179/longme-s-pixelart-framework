@@ -224,7 +224,9 @@
   z-index: var(--sdv-z-modal);
   display: grid;
   place-items: center;
-  padding: var(--sdv-space-5);
+  align-content: safe center;
+  overflow-y: auto;
+  padding: var(--sdv-space-3);
   background: var(--sdv-scrim);
 }
 
@@ -235,6 +237,12 @@
 .sdv-modal {
   position: relative;
   width: min(100%, 560px);
+  max-height: calc(100vh - 32px);
+}
+
+.sdv-modal .sdv-card {
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
 }
 
 .sdv-letter__signature {
@@ -272,6 +280,16 @@
   font-size: var(--sdv-text-lg);
 }
 
+/* Bold display button for navbars, toolbars & primary Vietnamese CTAs */
+.sdv-btn--bold {
+  font-family: var(--sdv-font-display);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-shadow: 1px 1px 0 var(--sdv-parchment-highlight);
+}
+
 .sdv-btn:active:not(:disabled),
 .sdv-btn.is-pressed:not(:disabled) {
   transform: translateY(var(--sdv-press-offset));
@@ -301,11 +319,16 @@
 
 .sdv-tabs__list {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: flex-end;
   gap: var(--sdv-space-1);
   padding-left: var(--sdv-tab-offset-x);
+  padding-bottom: calc(6 * var(--sdv-px));
+  margin-bottom: calc(-6 * var(--sdv-px));
   position: relative;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: thin;
 }
 
 .sdv-tab {
@@ -320,6 +343,8 @@
   font-size: var(--sdv-text-sm);
   color: var(--sdv-text-muted);
   text-shadow: var(--sdv-text-shadow-sm);
+  white-space: nowrap;
+  flex-shrink: 0;
   user-select: none;
 }
 
@@ -621,4 +646,86 @@
   font-size: var(--sdv-text-lg);
   color: var(--sdv-text-strong);
   text-shadow: var(--sdv-text-shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   9. v2.0 Primitives: Nested Sub-Card, Semantic Tags, Toast & Mobile Safety
+   -------------------------------------------------------------------------- */
+
+/* High-contrast bright parchment card for text nested inside panels (never use .sdv-frame-slot for long prose!) */
+.sdv-subcard {
+  background: var(--sdv-parchment-highlight);
+  border: var(--sdv-px) solid var(--sdv-wood-outline);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.55),
+    inset -2px -2px 0 var(--sdv-parchment-bevel);
+  padding: var(--sdv-space-2);
+  color: var(--sdv-text-primary);
+}
+
+/* Semantic Pixel Tags / Badges */
+.sdv-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--sdv-wood-bright);
+  border: 2px solid var(--sdv-wood-outline-deep);
+  font-family: var(--sdv-font-ui);
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--sdv-text-strong);
+}
+
+.sdv-tag--gold    { background: var(--sdv-gold-bright); color: var(--sdv-text-strong); }
+.sdv-tag--green   { background: var(--sdv-energy-glow); color: var(--sdv-text-strong); }
+.sdv-tag--red     { background: var(--sdv-danger); color: #FFFFFF; }
+.sdv-tag--blue    { background: var(--sdv-water-light); color: var(--sdv-text-strong); }
+.sdv-tag--neutral { background: var(--sdv-parchment-sunken); color: var(--sdv-text-strong); }
+
+/* Centered RPG Toast Notification */
+.sdv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: calc(var(--sdv-z-tooltip) + 20);
+  max-width: calc(100vw - 24px);
+  padding: var(--sdv-space-1) var(--sdv-space-3);
+  background: var(--sdv-wood-outline-deep);
+  color: var(--sdv-text-on-wood);
+  border: 3px solid var(--sdv-wood-glint);
+  font-family: var(--sdv-font-ui);
+  font-size: var(--sdv-text-sm);
+  text-align: center;
+}
+
+.sdv-toast[hidden] {
+  display: none;
+}
+
+/* Keep external Close X reachable inside the modal on narrow viewports */
+@media (max-width: 820px) {
+  .sdv-modal .sdv-close-btn {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+/* Opt-in integer 2x mobile scale preset (add class="sdv-responsive-2x" on <html>) */
+@media (max-width: 680px) {
+  :root.sdv-responsive-2x[data-sdv-scale],
+  :root.sdv-responsive-2x {
+    --sdv-scale: 2;
+    --sdv-px: 2px;
+    --sdv-text-xs: 11px;
+    --sdv-text-sm: 14px;
+    --sdv-text-md: 18px;
+    --sdv-text-lg: 22px;
+    --sdv-text-xl: 25px;
+    --sdv-text-2xl: 32px;
+    --sdv-leading-body: 1.38;
+  }
+
+  :root.sdv-responsive-2x .sdv-btn--bold {
+    font-size: 16px;
+  }
 }

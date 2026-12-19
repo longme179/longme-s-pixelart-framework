@@ -269,5 +269,59 @@
       11
     ],
     "type": "icon"
+  },
+  "icon-sound-on": {
+    "file": "icon-sound-on.png",
+    "size_1x": [
+      16,
+      16
+    ],
+    "size_2x": [
+      32,
+      32
+    ],
+    "type": "icon"
+  },
+  "icon-sound-off": {
+    "file": "icon-sound-off.png",
+    "size_1x": [
+      16,
+      16
+    ],
+    "size_2x": [
+      32,
+      32
+    ],
+    "type": "icon"
+  },
+  "icon-coin-sheet": {
+    "file": "icon-coin-sheet.png",
+    "frame_size": [
+      12,
+      12
+    ],
+    "frames": 6,
+    "type": "spritesheet",
+    "source": "scripts/pxl/coin.pxl"
+  },
+  "icon-star-sheet": {
+    "file": "icon-star-sheet.png",
+    "frame_size": [
+      12,
+      12
+    ],
+    "frames": 4,
+    "type": "spritesheet",
+    "source": "scripts/pxl/star.pxl"
+  },
+  "icon-sound-on-sheet": {
+    "file": "icon-sound-on-sheet.png",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "type": "spritesheet",
+    "source": "scripts/pxl/sound-on.pxl"
   }
 }

@@ -100,3 +100,28 @@ All 4 bundled local fonts (SIL OFL 1.1 in `assets/fonts/`) are `cmap`-verified a
 | Use hard 1px–2px `#E4AE6E` drop-shadow for dark text on parchment. | Never put `#5B2B2A` body text directly on sunken `#D68F54` slots (use `#44121C` or outlined `#FFFFFF`). |
 | Keep motion discrete (`0ms` or `steps(2)`). | Never apply slow spring animations or glassy `backdrop-filter: blur()` to Stardew panels. |
 | Keep `stardew-ui/` 100% original generated assets + SIL OFL fonts. | Never copy raw sprites from `StardewValley-sample-assets/` into `stardew-ui/`. |
+
+---
+
+## 7. Nested Sub-Card Contrast & Bold Display Buttons (v2.0)
+
+- **Nested Cards (`.sdv-subcard`):** When placing secondary cards or multi-line explanations inside a wooden or parchment container, use `.sdv-subcard` (`#FFF0BA` bright parchment surface with `var(--sdv-px)` `#5B2B2A` border and subtle inner bevel). Reserve `.sdv-frame-slot` (`#D68F54`) strictly for compact item icons, badges, or single oversized numerals.
+- **Navigation & Hero CTA Typography (`.sdv-btn--bold`):** Pair `.sdv-btn` with `.sdv-btn--bold` (`Handjet` weight `800`, `21px` desktop / `16px` mobile) on header buttons, theme toggles, and primary floating actions so Vietnamese glyphs carry clear visual authority.
+- **Scrollable Single-Row Tabs:** `.sdv-tabs__list` stays single-row (`flex-wrap: nowrap; overflow-x: auto`) and `initSdvTabs()` automatically centers the active tab horizontally so 5+ tabs never wrap into overlapping rows.
+
+---
+
+## 8. Stepped Pixel Motion & Spritesheet Grammar (`motion.css`)
+
+- **Cozy Idle Rhythm:** Idle UI animations must never compete with reading prose. Periodic icon glints/spins rest motionless on **Frame 0 for ~75–85%** of each cycle and only animate briefly (or continuously on hover).
+- **Zero-Drift Spritesheets:** Author horizontal `N`-frame strips (see `scripts/pxl/*.pxl`) and play them with `background-size: N00% 100%`, explicit percentage stops (`0%` → `100%`), and `steps(1, end)`.
+- **Energy Bar Sheen (`border-image` safe):** Use `.sdv-progress--sheen` (`clip-path: inset(0)` + `::after` overlay) rather than `overflow: hidden` so the sheen glides cleanly inside `.sdv-bar-fill`.
+- **Mandatory Reduced-Motion Lock:** Under `@media (prefers-reduced-motion: reduce)`, halt all keyframes, hide `::after` sheens, and force every spritesheet to `background-position: 0% 0`.
+
+---
+
+## 9. Mobile 2x Scaling & Print Safety (`print.css`)
+
+- **Integer 2x Mobile Preset (`.sdv-responsive-2x`):** Adding `class="sdv-responsive-2x"` on `<html>` automatically steps `--sdv-scale` down to `2` (`--sdv-px: 2px`) below `680px` with balanced Vietnamese mobile typography — zero fractional blur and zero oversized borders on phones.
+- **Modal Viewport Safety:** `.sdv-modal-backdrop` scrolls safely (`align-content: safe center; overflow-y: auto`), `.sdv-modal .sdv-card` caps height inside the viewport, and `.sdv-close-btn` pulls inside the top-right corner below `820px`. Always use `openSdvModal()` / `closeSdvModal()` for programmatic modals.
+- **Ink-Saving A4 Print (`print.css`):** Strip `border-image`, cast shadows, animations, and fixed backdrops under `@media print` so pages export cleanly to A4 PDF.
