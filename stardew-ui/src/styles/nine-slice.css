@@ -3,10 +3,10 @@
    Exact border-image-slice & border-image-width locked to assets/ui/manifest.json
    ========================================================================== */
 
-/* Wire generated 2x (32x32) original pixel cursors into root tokens */
+/* Wire generated 2x (32x32) original pixel cursors into root tokens (exact pixel tip hotspots) */
 :root {
-  --sdv-cursor-default: url('../../assets/ui/cursor-default-2x.png') 2 2, default;
-  --sdv-cursor-pointer: url('../../assets/ui/cursor-pointer-2x.png') 10 2, pointer;
+  --sdv-cursor-default: url('../../assets/ui/cursor-default-2x.png') 2 0, default;
+  --sdv-cursor-pointer: url('../../assets/ui/cursor-pointer-2x.png') 10 0, pointer;
 }
 
 /* Base crisp-pixel helper */
@@ -15,12 +15,13 @@
   image-rendering: crisp-edges;
 }
 
-/* Shared 9-slice frame reset: transparent bg so stepped transparent corners stay clean */
+/* Shared 9-slice frame reset: padding-box seals fractional-DPI seams while keeping stepped corners transparent */
 .sdv-9slice {
   border-style: solid;
   border-color: transparent;
   border-radius: var(--sdv-radius);
   background-color: transparent;
+  background-clip: padding-box;
   border-image-repeat: stretch;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -35,6 +36,7 @@
   border-image-source: url('../../assets/ui/panel-wood.png');
   border-image-slice: 6 fill;
   border-image-width: calc(6 * var(--sdv-px));
+  background-color: var(--sdv-parchment-base);
 }
 
 /* --------------------------------------------------------------------------
@@ -45,6 +47,7 @@
   border-image-source: url('../../assets/ui/panel-parchment.png');
   border-image-slice: 5 fill;
   border-image-width: calc(5 * var(--sdv-px));
+  background-color: var(--sdv-parchment-letter);
 }
 
 /* --------------------------------------------------------------------------
@@ -55,6 +58,7 @@
   border-image-source: url('../../assets/ui/slot-sunken.png');
   border-image-slice: 3 fill;
   border-image-width: calc(3 * var(--sdv-px));
+  background-color: var(--sdv-slot-surface);
 }
 
 .sdv-frame-slot:hover,
@@ -71,6 +75,7 @@
   border-image-source: url('../../assets/ui/input-field.png');
   border-image-slice: 3 fill;
   border-image-width: calc(3 * var(--sdv-px));
+  background-color: var(--sdv-parchment-input);
 }
 
 .sdv-frame-input:focus,
@@ -86,6 +91,7 @@
   border-image-source: url('../../assets/ui/btn-default.png');
   border-image-slice: 4 fill;
   border-image-width: calc(4 * var(--sdv-px));
+  background-color: var(--sdv-parchment-base);
 }
 
 .sdv-frame-btn:hover:not(:disabled) {
@@ -100,6 +106,7 @@
 .sdv-frame-btn:disabled,
 .sdv-frame-btn.is-disabled {
   border-image-source: url('../../assets/ui/btn-disabled.png');
+  background-color: var(--sdv-parchment-sunken);
 }
 
 /* --------------------------------------------------------------------------
@@ -110,6 +117,7 @@
   border-image-source: url('../../assets/ui/btn-amber-default.png');
   border-image-slice: 4 fill;
   border-image-width: calc(4 * var(--sdv-px));
+  background-color: var(--sdv-wood-bright);
 }
 
 .sdv-frame-btn-amber:hover:not(:disabled) {
@@ -124,6 +132,7 @@
 .sdv-frame-btn-amber:disabled,
 .sdv-frame-btn-amber.is-disabled {
   border-image-source: url('../../assets/ui/btn-disabled.png');
+  background-color: var(--sdv-parchment-sunken);
 }
 
 /* --------------------------------------------------------------------------
@@ -197,5 +206,5 @@
 .sdv-icon--coin        { width: calc(12 * var(--sdv-px)); height: calc(12 * var(--sdv-px)); background-image: url('../../assets/ui/icon-coin.png'); }
 .sdv-icon--check       { width: calc(11 * var(--sdv-px)); height: calc(11 * var(--sdv-px)); background-image: url('../../assets/ui/icon-check.png'); }
 .sdv-icon--energy      { width: calc(11 * var(--sdv-px)); height: calc(11 * var(--sdv-px)); background-image: url('../../assets/ui/icon-energy.png'); }
-.sdv-icon--sound-on    { width: calc(12 * var(--sdv-px)); height: calc(12 * var(--sdv-px)); background-image: url('../../assets/ui/icon-sound-on.png'); }
-.sdv-icon--sound-off   { width: calc(12 * var(--sdv-px)); height: calc(12 * var(--sdv-px)); background-image: url('../../assets/ui/icon-sound-off.png'); }
+.sdv-icon--sound-on    { width: 32px; height: 32px; background-image: url('../../assets/ui/icon-sound-on.png'); }
+.sdv-icon--sound-off   { width: 32px; height: 32px; background-image: url('../../assets/ui/icon-sound-off.png'); }

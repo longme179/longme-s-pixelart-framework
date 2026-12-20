@@ -125,3 +125,47 @@ All 4 bundled local fonts (SIL OFL 1.1 in `assets/fonts/`) are `cmap`-verified a
 - **Integer 2x Mobile Preset (`.sdv-responsive-2x`):** Adding `class="sdv-responsive-2x"` on `<html>` automatically steps `--sdv-scale` down to `2` (`--sdv-px: 2px`) below `680px` with balanced Vietnamese mobile typography — zero fractional blur and zero oversized borders on phones.
 - **Modal Viewport Safety:** `.sdv-modal-backdrop` scrolls safely (`align-content: safe center; overflow-y: auto`), `.sdv-modal .sdv-card` caps height inside the viewport, and `.sdv-close-btn` pulls inside the top-right corner below `820px`. Always use `openSdvModal()` / `closeSdvModal()` for programmatic modals.
 - **Ink-Saving A4 Print (`print.css`):** Strip `border-image`, cast shadows, animations, and fixed backdrops under `@media print` so pages export cleanly to A4 PDF.
+
+---
+
+## 10. Stardew Valley Item & Hero Icon Art-Style Grammar (v2.1)
+
+Measured quantitatively across 92 classic museum items/gems/relics and validated through production pixel-art QA:
+
+1. **Hue-Shifted Outlines Only (Zero `#000000`):**
+   - **96.7%** of Stardew-style items use colored dark contours instead of pure black. Pair each material family with its matching shadow outline and optional top-left *sel-out* highlight:
+     - Warm gold / wood / fire / parchment: `#44121C` (sel-out `#6E2B14`)
+     - Cool crystal / moon / glass / sea / blueprint: `#1E2046` (sel-out `#344C8A`)
+     - Foliage / moss / sprout: `#1B3B24`
+     - Stone / iron / slate: `#362A3E`
+2. **Material Depth (7–10 Colors / Item):**
+   - Avoid flat 3-color silhouettes. Build 4–5 step value ramps per material plus a `1px` `#FFFFFF` specular catchlight so items read with carved 3D volume inside sunken `#D68F54` slots.
+3. **Zero-Mixel Native Resolutions:**
+   - Compact button/HUD icons: `12×12 @ 2x = 24px`, `14×14 @ 2x = 28px`, or `16×16 @ 2x = 32px` (never render a `16×16` sprite at `24px` or `36px`). Pair sibling buttons of `24px` and `28px` icons with `margin: 2px 0` on the `24px` icon so button heights stay pixel-identical.
+   - Hero items / museum artifacts: **`24×24` native** scaled by `--sdv-scale` (`72×72` desktop `3x`, `48×48` mobile `2x`) — every sprite pixel matches `1 × --sdv-px` of surrounding wooden frames exactly.
+4. **Six Silhouette & Animation Craft Rules:**
+   - **Zero Horizontal Edge Bleed:** Keep `x = 0` and `x = W - 1` strictly transparent on every frame of multi-frame strips (and keep `y = 0` / `y = H - 1` transparent when animating vertical lifts) so fractional DPI never leaks neighbor frames or clips crowns.
+   - **Carve V-Notches from the Outer Silhouette:** Never place isolated `1×1` transparent `.` holes inside a sprite before running an auto-outline pass — they turn into dark "freckles". Indent directly from the exterior contour.
+   - **Drop Cramped Enclosing Circles on Tiny (`<= 14px`) Icons:** Reclaim `+4px` of drawing canvas by placing dark espresso silhouettes (`#2D1318` + `#5C2B2C` top-left rim) directly onto `#FFD284` wood buttons, with pure `#FFFFFF` sparkles (yellow sparkles vanish on `#FFD284`).
+   - **Keep Dark Outlines Exterior Only:** Never scatter dark outline brown inside radiant gold/sun medallions; use warm mid-amber (`#9E470A` / `#D47408`) for interior grooves.
+   - **Respect 3D Planes in Glint Animations:** Sweep **diagonal** highlights masked strictly to glass/crystal tokens (never flat horizontal scanlines across faceted crystals), and draw glass reflections *behind* focal motifs (e.g., reflected moons) so the silhouette never breaks.
+   - **Symmetric Loop Pendulums:** For oscillating needles/scales/leaves on `6` frames, use eased symmetric trajectories (e.g., `[-2, -1, +1, +2, +1, -1]`) so `f5 → f0` loops with zero snap.
+
+---
+
+## 11. Print-Safe GPU Sprite Stage & Downscale Rendering (`< 1x`) (v2.1)
+
+- **GPU-Composited, Print-Safe Hero Sprites (`.sdv-sprite-stage`):** For multi-frame hero items or content graphics (`24×24 × 6f`), prefer `<span class="sdv-sprite-stage"><img class="sdv-sprite-strip sdv-pixelated" .../></span>` over inline SVG `<rect>` grids or CSS `background-image`. Translating by `calc(-N * var(--sdv-sprite-size))` eliminates subpixel drift, shrinks JS bundles, runs on the GPU compositor, and **still prints crisp Frame 0 on A4 PDF** even when users uncheck *"Background graphics"* in the browser print dialog.
+- **Scale Direction Rule (`pixelated` vs `auto`):**
+  - **Upscaling (`rendered >= native`, e.g., `2x`, `3x`, `4x`):** Always enforce `image-rendering: pixelated;`.
+  - **Downscaling (`rendered < native`, e.g., previewing an exported `720×720` PNG stat card or `477×600` QR code inside a `300px` modal):** Always switch that preview `<img>`/`<canvas>` to **`image-rendering: auto;`**. Nearest-neighbor downscaling drops thin Vietnamese diacritic strokes and breaks QR module uniformity.
+
+---
+
+## 12. Visual Artifact Prevention Rules (v2.1)
+
+- **Seal Fractional-DPI 9-Slice Seams:** Every `.sdv-9slice` frame uses `background-clip: padding-box` paired with a solid interior `background-color` matching its core fill token so `125%`/`150%` OS zoom never reveals 1px transparent seams between border slices while stepped outer corners remain transparent.
+- **Exact Cursor Tip Hotspots:** Lock 2x (`32×32`) custom cursors to exact pixel tips (`2 0` arrow, `10 0` pointer hand), not arbitrary `2 2` / `10 2` offsets.
+- **SVG Chart Layer Order:** Render grids strictly in painter order **`cellBoxes → connectorArrows → labels`**, adding a matching parchment halo (`stroke="#FFE5BA" stroke-width="3" paint-order="stroke"`) on labels so animated lines never slash through numbers.
+- **Stepped Selection Highlight & Popover Stacking:** Highlight selected cards with 0px-blur 4-way pixel `drop-shadow` or crisp stepped outlines (never blurry CSS `box-shadow` glow). Elevate cards containing open datepickers/popovers via `:has(.popover:not([hidden])) { z-index: 40; }` so sibling panels below never overlap.
+- **Laptop HUD Docking (`< 1520px`):** Fixed bottom-right utility stacks collide with content whenever the viewport is narrower than `mainMaxWidth + 2 × stackWidth`. Dock floating utility buttons into the header below `1520px`, not only on mobile `<= 680px`.

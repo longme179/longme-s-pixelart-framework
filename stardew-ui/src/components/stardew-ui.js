@@ -158,12 +158,25 @@ export function initSdvTabs(root = document) {
     const tabs = [...group.querySelectorAll('[role="tab"]')];
     const panels = [...group.querySelectorAll('[role="tabpanel"]')];
 
+    const syncScrollHint = () => {
+      if (!tabList) return;
+      const canScrollRight = tabList.scrollWidth - tabList.clientWidth - tabList.scrollLeft > 4;
+      group.classList.toggle('has-scroll-right', canScrollRight);
+    };
+
     const centerTab = (targetTab) => {
       if (!tabList || tabList.scrollWidth <= tabList.clientWidth + 2) return;
       const targetLeft = targetTab.offsetLeft + targetTab.offsetWidth / 2 - tabList.clientWidth / 2;
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       tabList.scrollTo({ left: Math.max(0, targetLeft), behavior: reduced ? 'auto' : 'smooth' });
+      window.setTimeout(syncScrollHint, 280);
     };
+
+    if (tabList) {
+      tabList.addEventListener('scroll', syncScrollHint, { passive: true });
+      window.addEventListener('resize', syncScrollHint, { passive: true });
+      window.requestAnimationFrame(syncScrollHint);
+    }
 
     const activate = (targetTab, shouldFocus = false) => {
       tabs.forEach((tab) => {

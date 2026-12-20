@@ -1,6 +1,6 @@
 {
   "name": "stardew-ui",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Stardew Valley-inspired crisp 9-slice pixel-art Web UI framework with full Vietnamese font support",
@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "gen:assets": "python3 scripts/generate_ui_assets.py"
+    "gen:assets": "python3 scripts/generate_ui_assets.py",
+    "audit:sprites": "python3 scripts/audit_spritesheets.py assets/ui/*-sheet.png assets/ui/icon-sound-on.png assets/ui/icon-sound-off.png"
   },
   "devDependencies": {
     "vite": "^6.2.0"

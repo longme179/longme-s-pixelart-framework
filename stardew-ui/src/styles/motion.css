@@ -91,6 +91,27 @@
   100%    { background-position: 0% 0; }
 }
 
+/* GPU-composited, print-safe 6-frame sprite stage (exact integer px translation, zero drift) */
+@keyframes sdv-sprite-6-live {
+  0%      { transform: translateX(0); }
+  16.66%  { transform: translateX(calc(-1 * var(--sdv-sprite-size))); }
+  33.33%  { transform: translateX(calc(-2 * var(--sdv-sprite-size))); }
+  50%     { transform: translateX(calc(-3 * var(--sdv-sprite-size))); }
+  66.66%  { transform: translateX(calc(-4 * var(--sdv-sprite-size))); }
+  83.33%  { transform: translateX(calc(-5 * var(--sdv-sprite-size))); }
+  100%    { transform: translateX(0); }
+}
+
+@keyframes sdv-sprite-6-glint {
+  0%, 52% { transform: translateX(0); }
+  61%     { transform: translateX(calc(-1 * var(--sdv-sprite-size))); }
+  70%     { transform: translateX(calc(-2 * var(--sdv-sprite-size))); }
+  79%     { transform: translateX(calc(-3 * var(--sdv-sprite-size))); }
+  88%     { transform: translateX(calc(-4 * var(--sdv-sprite-size))); }
+  95%     { transform: translateX(calc(-5 * var(--sdv-sprite-size))); }
+  100%    { transform: translateX(0); }
+}
+
 /* 1. Automatic 2-step Pop Entrances for Panels, Modals, Toasts & Checkmarks */
 .sdv-tabpanel:not([hidden]),
 .sdv-modal-backdrop:not([hidden]) .sdv-modal {
@@ -166,16 +187,50 @@
 }
 
 .sdv-icon--sound-wave {
+  width: 32px;
+  height: 32px;
   background-image: url('../../assets/ui/icon-sound-on-sheet.png');
   background-size: 400% 100%;
   background-position: 0% 0;
   animation: sdv-sheet-4-loop 1.05s steps(1, end) infinite;
 }
 
+/* 3B. Print-Safe GPU Sprite Stage for 24x24 (or custom native) 6-frame hero items */
+.sdv-sprite-stage {
+  --sdv-sprite-size: calc(var(--sdv-sprite-native, 24px) * var(--sdv-scale));
+  width: var(--sdv-sprite-size);
+  height: var(--sdv-sprite-size);
+  overflow: hidden;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sdv-sprite-strip {
+  width: calc(var(--sdv-sprite-frames, 6) * var(--sdv-sprite-size));
+  height: var(--sdv-sprite-size);
+  max-width: none;
+  display: block;
+}
+
+.sdv-sprite-stage[data-sdv-rhythm="live"] .sdv-sprite-strip {
+  animation: sdv-sprite-6-live 1.38s steps(1, end) infinite;
+}
+
+.sdv-sprite-stage[data-sdv-rhythm="glint"] .sdv-sprite-strip {
+  animation: sdv-sprite-6-glint 3.2s steps(1, end) infinite;
+}
+
+.sdv-sprite-stage:hover .sdv-sprite-strip {
+  animation: sdv-sprite-6-live 0.72s steps(1, end) infinite;
+}
+
 /* 4. Accessibility: Lock all spritesheets to Frame 0 & halt motion automatically */
 @media (prefers-reduced-motion: reduce) {
   .sdv-progress--sheen .sdv-progress__fill::after {
     display: none !important;
+  }
+  .sdv-sprite-strip {
+    transform: translateX(0) !important;
   }
   .sdv-icon--coin-spin,
   .sdv-icon--star-twinkle,

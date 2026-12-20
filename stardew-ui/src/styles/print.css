@@ -70,4 +70,8 @@
   .sdv-progress__fill::after {
     display: none !important;
   }
+
+  .sdv-sprite-strip {
+    transform: translateX(0) !important;
+  }
 }
